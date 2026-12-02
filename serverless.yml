@@ -35,6 +35,12 @@ package:
     - "!.env*"
 
 functions:
+  crearObra:
+    handler: src/eventos/crear-obra/handler.handler
+    events:
+      - httpApi:
+          method: POST
+          path: /obras
   salud:
     handler: src/salud/handler.handler
     events:
@@ -87,6 +93,43 @@ functions:
 
 resources:
   Resources:
+    TablaObras:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: OBRAS
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: OBRA_ID
+            AttributeType: N
+        KeySchema:
+          - AttributeName: OBRA_ID
+            KeyType: HASH        
+    TablaIncidencias:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: INCIDENCIAS
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: INCIDENCIA_ID
+            AttributeType: N
+          - AttributeName: OBRA_ID
+            AttributeType: N
+        KeySchema:
+          - AttributeName: INCIDENCIA_ID
+            KeyType: HASH
+        GlobalSecondaryIndexes:
+              - IndexName: PorObra
+                KeySchema:
+                  - AttributeName: OBRA_ID
+                    KeyType: HASH
+                  - AttributeName: INCIDENCIA_ID
+                    KeyType: RANGE
+                Projection:
+                  ProjectionType: INCLUDE
+                  NonKeyAttributes:
+                    - DESCRIPCION
+                    - PRIORIDAD
+
     FestivalCheckInEventos:
       Type: AWS::DynamoDB::Table
       Properties:
