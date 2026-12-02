@@ -101,6 +101,7 @@ Prueba las rutas con los ejemplos `curl` que hay en cada handler. El mismo méto
 
 | Operación | Ruta HTTP | Datos que lee el handler |
 | --- | --- | --- |
+| [Comprobar salud](src/salud/handler.mjs) | `GET /salud` | Sin parámetros ni cuerpo |
 | [Crear evento](src/eventos/crear-evento/handler.mjs) | `POST /events` | `eventId` y `title` del JSON |
 | [Listar eventos](src/eventos/listar-eventos/handler.mjs) | `GET /events` | `cursor` opcional en la consulta |
 | [Buscar evento](src/eventos/buscar-evento/handler.mjs) | `GET /events/{eventId}` | `eventId` de la ruta |
@@ -116,7 +117,7 @@ En `src/eventos/crear-evento/` están los archivos del alta. En `src/eventos/bus
 
 | Abre | Qué buscar |
 | --- | --- |
-| `serverless.yml` | Las seis funciones, las rutas HTTP, las tres tablas y el índice `PorUsuario`. Los nombres de tabla llevan el código del equipo. |
+| `serverless.yml` | Las siete funciones, las rutas HTTP, las tres tablas y el índice `PorUsuario`. Los nombres de tabla llevan el código del equipo. |
 | `src/inscripciones/consultar-inscripcion/handler.mjs` | La entrada de API Gateway llama al caso de uso de consulta. |
 | `src/inscripciones/consultar-inscripcion/service.mjs` | Lee el evento y después el pase. Antes de inscribirse, `registration` vale `null`. |
 | `src/inscripciones/inscribir-usuario/service.mjs` y `repository.mjs` | Comprueban las referencias y guardan la inscripción con una condición que protege frente a duplicados. |

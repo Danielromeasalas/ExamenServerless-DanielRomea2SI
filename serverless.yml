@@ -35,6 +35,12 @@ package:
     - "!.env*"
 
 functions:
+  salud:
+    handler: src/salud/handler.handler
+    events:
+      - httpApi:
+          method: GET
+          path: /salud
   crearEvento:
     name: ${self:service}-${self:provider.stage}-crearEvento
     handler: src/eventos/crear-evento/handler.handler

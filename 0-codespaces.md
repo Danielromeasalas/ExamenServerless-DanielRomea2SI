@@ -2,7 +2,7 @@
 
 Si estás realizando la ficha **Ayuntamiento → Obra (CH-22)**, sigue la [preparación visual dentro de tu cuaderno](https://albertohdezakkari.github.io/typeorm-portal-2si-2sid/#preparar), en «1 · Preparar proyecto base». Utiliza las bases de `bases/` y trabaja dentro de `mi-practica`. Esta guía conserva la preparación de la aplicación Festival de la raíz.
 
-Clona el proyecto del profesor, sube la copia a tu cuenta de GitHub y abre Codespaces desde tu propio repositorio. Desde allí desplegarás las seis Lambdas, la API y las tres tablas DynamoDB en **AWS Academy** con **Serverless Framework 3.40.0**. [Configuración del proyecto](0-conf.md)
+Clona el proyecto del profesor, sube la copia a tu cuenta de GitHub y abre Codespaces desde tu propio repositorio. Desde allí desplegarás las siete Lambdas, la API y las tres tablas DynamoDB en **AWS Academy** con **Serverless Framework 3.40.0**. [Configuración del proyecto](0-conf.md)
 
 ## 1. Sube el proyecto a tu GitHub y abre tu Codespace
 
@@ -128,7 +128,7 @@ npm run deploy -- --version
 
 `npm ci` instala las versiones de `package-lock.json`. `--include=dev` incluye Serverless, que está declarado como herramienta de desarrollo. El segundo comando comprueba la versión que usará el despliegue.
 
-**Antes de avanzar**, comprueba que aparece **`Framework Core: 3.40.0 (local)`**. Esta versión solo requiere las credenciales de AWS Academy para desplegar este proyecto. Si aparece el menú de inicio de sesión de la v4, [actualiza el Codespace](#si-ya-tenías-un-codespace-con-serverless-4).
+**Antes de avanzar**, comprueba que aparece **`Framework Core: 3.40.0 (local)`**. Esta versión solo requiere las credenciales de AWS Academy para desplegar este proyecto.
 
 ## 3. Conecta AWS Academy con el perfil default
 
@@ -213,27 +213,27 @@ aws dynamodb execute-statement \
 
 **Antes de terminar**, busca **Festival de otoño** en `Items`. [Comparar GetItem y PartiQL](0-conf.md#compara-la-consulta-de-aws-con-sql) · [Abrir las invocaciones del cuaderno](https://albertohdezakkari.github.io/04-PILARES-SERVERLESS/practica/festival-checkin/traza-evento/#invocaciones)
 
-## Si ya tenías un Codespace con Serverless 4
+## 6. Comprueba la API con `/salud`
 
-Si ves el menú de inicio de sesión de Serverless, pulsa **Ctrl+C**. Si el menú sigue abierto, usa el botón **+** del panel Terminal para abrir otro Bash en el mismo Codespace. Desde la raíz del proyecto en `main`, comprueba el remoto y trae los cambios de **tu repositorio**:
-
-```bash
-git status --short --branch
-git remote -v
-git pull --ff-only origin main
-```
-
-Si Git dice que se sobrescribiría **`package-lock.json`** porque lo modificaste al instalar dependencias, guarda ese cambio en el stash y vuelve a actualizar. El stash conserva una copia recuperable del cambio local.
+Para desplegar o actualizar el Festival, ejecuta el comando desde la raíz de `festival-checkin-01`, en la misma terminal en la que configuraste AWS Academy.
 
 ```bash
-git stash push -m 'Copia del package-lock antes de actualizar Serverless' -- package-lock.json
-git pull --ff-only origin main
+npm run deploy
 ```
 
-Después de un `pull` correcto, vuelve al paso **2** para instalar las dependencias del repositorio y comprobar la versión. Si tu repositorio personal todavía contiene la configuración antigua, incorpora los cambios del proyecto base desde su URL:
+Al terminar, busca la línea de **`GET /salud`** en `endpoints`. Sustituye `URL_DE_TU_ENDPOINT_SALUD` por la URL completa de esa línea, incluido `/salud`. Si ya desplegaste en el paso 4, puedes usar la URL de esa salida.
 
 ```bash
-git pull --ff-only https://github.com/albertohdezakkari/festival-checkin-01.git main
+curl -i "URL_DE_TU_ENDPOINT_SALUD"
 ```
 
-Después de un `pull` correcto, ejecuta `git push origin main` para guardar la actualización en **tu repositorio**. Si Git indica que las ramas han divergido, detente y revisa con el profesor cómo incorporar los cambios. Repite el paso **2** y continúa desde el **3** para configurar tu sesión de AWS Academy.
+**Respuesta esperada**
+
+```http
+HTTP/2 200
+content-type: application/json
+
+{"estado":"ok"}
+```
+
+Busca el código **`200`** en la primera línea y **`{"estado":"ok"}`** en el cuerpo. Esa respuesta confirma que API Gateway ejecutó el [handler de salud](src/salud/handler.mjs).
