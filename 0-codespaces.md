@@ -227,6 +227,12 @@ Al terminar, busca la línea de **`GET /salud`** en `endpoints`. Sustituye `URL_
 curl -i "URL_DE_TU_ENDPOINT_SALUD"
 ```
 
+**Ejemplo de `curl` con la API del profesor**
+
+```bash
+curl -i https://bfnisnyrrh.execute-api.us-east-1.amazonaws.com/salud
+```
+
 **Respuesta esperada**
 
 ```http
