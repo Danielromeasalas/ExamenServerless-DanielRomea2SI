@@ -8,11 +8,17 @@ provider:
   stage: ${env:FCI_EQUIPO}
   iam:
     role: ${env:LAMBDA_ROLE_ARN}
+
   environment:
-    FCI_TABLA_EVENTOS:
-      Ref: FestivalCheckInEventos
-    FCI_TABLA_INSCRIPCIONES:
-      Ref: FestivalCheckInInscripciones
+    FCI_TABLA_ACTIVIDADES:
+      {Ref: TablaActividades}
+    FCI_TABLA_INCIDENCIA:
+      {Ref: TablaIncidencias}
+    FCI_TABLA_MEDIDAS_CORRECTIVAS:
+      {Ref: TablaMedidasCorrectivas}
+    FCI_INCIDENCIA_MEDIDA:
+      {Ref: TablaIncidenciaMedida}
+
     FCI_TABLA_USUARIOS:
       Ref: FestivalCheckInUsuarios
   httpApi:
@@ -34,7 +40,120 @@ package:
     - "!README.md"
     - "!.env*"
 
+resources:
+  Resources:
+  TablaActividades:
+  Type: AWS::DynamoDB::Table
+  Properties:
+    TableName: ACTIVIDADES
+    BillingMode: PAY_PER_REQUEST
+    AttributeDefinitions:
+      {AttributeName: ACTIVIDAD_ID, AttributeType: N}
+    KeySchema:
+      AttributeName: ACTIVIDAD_ID
+      KeyType: HASH
+    
+    TablaIncidencias:
+    Type: AWS::DynamoDB.Table
+    Properties:
+      TableName: INCIDENCIAS
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        {AttributeName: INCIDENCIA_ID, AttributeType: N}
+        {AttributeName: ACTIVIDAD_ID, AttributeType: N}
+      KeySchema:
+        AttributeName: INCIDENCIA_ID
+        KeyType: HASH
+        GlobalSecondaryIndexes:
+          IndexName: PorActividad
+          KeySchema:
+            AttributeName: ACTIVIDAD_ID
+            KeyType: HASH
+            AttributeName: INCIDENCIA_ID
+            KeyType: RANGE
+            Projection:
+              ProjectionType: INCLUDE
+              NonKeyAttributes:
+                DESCRIPCION
+                PRIORIDAD
+                UBICACION
+
+    TablaMedidasCorrectivas:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: MEDIDAS_CORRECTIVAS_${env:TALLER_EQUIPO}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          { AttributeName: MEDIDA_ID, AttributeType: N }
+        KeySchema:
+          - AttributeName: MEDIDA_ID
+            KeyType: HASH 
+ 
+    TablaIncidenciaMedida:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: INCIDENCIA_MEDIDA_${env:TALLER_EQUIPO}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          { AttributeName: INCIDENCIA_ID, AttributeType: N }
+          { AttributeName: MEDIDA_ID, AttributeType: N }
+        KeySchema:
+          - AttributeName: INCIDENCIA_ID
+            KeyType: HASH
+          - AttributeName: MEDIDA_ID
+            KeyType: RANGE
+        GlobalSecondaryIndexes:
+          - IndexName: PorMedida
+            KeySchema:
+              - AttributeName: MEDIDA_ID
+                KeyType: HASH
+              - AttributeName: ACTIVIDAD_ID
+                KeyType: RANGE
+            Projection:
+              ProjectionType: INCLUDE
+              NonKeyAttributes:
+                - ESTADO
+                - OBSERVACION
+ 
+  Outputs:
+    MedidasTableName:
+      Value: { Ref: TablaMedidasCorrectivas }
+    IncidenciaMedidaTableName:
+      Value: { Ref: TablaIncidenciaMedida }
+    
+
 functions:
+  
+  crearActividad:
+  handler: src/actividades/crear-listar/handler.crearHandler
+  events:
+    httpApi: {method: POST, path: /actividades}
+
+  listarActividades:
+    handler: src/actividades/crear-listar/handler.listarHandler
+    events:
+      - httpApi: {method: GET, path: /actividades}
+
+  crearIncidencia:
+    handler: src/incidencias/crear-listar/handler.creraHandler
+    events:
+      httpApi: {method: POST, path: /incidencias}
+
+  listarIncidencias:
+    handler: src/incidencias/crear-listar/handler.listarHandler
+    events:
+      - httpApi: {method: GET, path: /incidencias}
+
+  modificarPrioridad:
+    handler: src/incidencias/modificar-prioridad/handler.handler
+    events:
+      httpApi: {method: PATCH, path: /incidencias/{incidenciaId}}
+
+
+
+
+
+
   crearObra:
     handler: src/eventos/crear-obra/handler.handler
     events:
